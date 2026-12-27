@@ -49,7 +49,7 @@ public class Draw {
     protected void HUD(Graphics g,int enemyNum) {
         g.setColor(Color.white);
         g.setFont(new Font("黑体",Font.PLAIN,20));
-        g.drawString("剩余敌方坦克数量"+enemyNum,550,25);
+        g.drawString("剩余敌方坦克数量"+enemyNum, MAP_WIDTH - 250, 25);
     }
 
     protected void drawTitle(Graphics g) {

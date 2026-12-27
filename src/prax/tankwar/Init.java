@@ -1,14 +1,17 @@
 package prax.tankwar;
 
 import javax.imageio.ImageIO;
+import java.awt.*;
 import java.awt.image.BufferedImage;
 import java.io.File;
 import java.io.IOException;
 import java.net.URL;
 
 public class Init {
-    public static final int MAP_HEIGHT = 600;
-    public static final int MAP_WIDTH = 800;
+    static Dimension screen = Toolkit.getDefaultToolkit().getScreenSize();
+    public static final int MAP_WIDTH = screen.width;
+    public static final int MAP_HEIGHT = screen.height;
+
     public static final int TANK_SIZE = 48;
     public static final int BOMB_SIZE = 12;
     public static final int TRENCH_SIZE = 40;

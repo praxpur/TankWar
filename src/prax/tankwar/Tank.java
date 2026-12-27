@@ -68,7 +68,7 @@ public abstract class Tank extends Component{
         int bombSpeed = this.speed*2;
         int x = centuryX + direction.getX()*(TANK_SIZE+1);
         int y = centuryY + direction.getY()*(TANK_SIZE+1);
-        return new Bomb(x,y,direction,bombSpeed);
+        return new Bomb(x,y,direction,bombSpeed,isEnemy);
     }
 
     public int getX(){

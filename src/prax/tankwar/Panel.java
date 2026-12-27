@@ -19,15 +19,15 @@ public class Panel extends JPanel {
     private final Draw draw = new Draw();
 
     private Trench[] trenchs= {
-            new Trench(150, 200),
-            new Trench(300, 200),
-            new Trench(450, 200),
-            new Trench(600, 200),
+            new Trench(MAP_WIDTH / 6, MAP_HEIGHT / 3),
+            new Trench(MAP_WIDTH * 2 / 6, MAP_HEIGHT / 3),
+            new Trench(MAP_WIDTH * 4 / 6, MAP_HEIGHT / 3),
+            new Trench(MAP_WIDTH * 5 / 6, MAP_HEIGHT / 3),
 
-            new Trench(150, 500),
-            new Trench(300, 500),
-            new Trench(450, 500),
-            new Trench(600, 500)
+            new Trench(MAP_WIDTH / 6, MAP_HEIGHT * 5 / 6),
+            new Trench(MAP_WIDTH * 2 / 6, MAP_HEIGHT * 5 / 6),
+            new Trench(MAP_WIDTH * 4 / 6, MAP_HEIGHT * 5 / 6),
+            new Trench(MAP_WIDTH * 5 / 6, MAP_HEIGHT * 5 / 6)
     };
 
     private Player player;
@@ -79,7 +79,8 @@ public class Panel extends JPanel {
                     if(!t.isAlive()){
                         continue;
                     }
-                    if(bomb.getBounds().intersects(t.getBounds())){
+                    boolean friend = (bomb.isEnemy == t.isEnemy);
+                    if(bomb.getBounds().intersects(t.getBounds()) && !friend){
                         t.destory();
                         bombs.remove(i);
                         explosions.add(new Expolsion(t.getX(),t.getY()));
@@ -174,15 +175,17 @@ public class Panel extends JPanel {
         for(int i=0;i < difficuty.EnemyNumber;i++){
             int x = halfSize + (int)(Math.random() * (MAP_WIDTH - TANK_SIZE));
             int y = halfSize + (int)(Math.random() * (MAP_HEIGHT/2 - TANK_SIZE));
-            Direction dir = Direction.values()[(int)Math.random()*Direction.values().length];
+            Direction dir = Direction.values()[(int)(Math.random()*Direction.values().length)];
             Enemy enemy = new Enemy(x,y,difficuty.EnergySpeed,dir);
 
             boolean blocked = false;
             if (enemy.getBounds().intersects(player.getBounds())) {
+                i--;
                 blocked = true;
             }
             for (Enemy other : enemies) {
                 if (enemy.getBounds().intersects(other.getBounds())) {
+                    i--;
                     blocked = true;
                     break;
                 }

@@ -9,6 +9,8 @@ public class GameFrame extends JFrame {
         setResizable(false);
         Panel panel = new Panel();
         setContentPane(panel);
+        setUndecorated(true);
+        setExtendedState(JFrame.MAXIMIZED_BOTH);
         pack();
         setLocationRelativeTo(null);
         setVisible(true);
