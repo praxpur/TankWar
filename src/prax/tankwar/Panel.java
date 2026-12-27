@@ -4,6 +4,8 @@ import javax.swing.*;
 import java.awt.*;
 import java.awt.event.KeyAdapter;
 import java.awt.event.KeyEvent;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -12,22 +14,23 @@ import java.util.Set;
 import static prax.tankwar.Init.*;
 
 public class Panel extends JPanel {
-    private List<Enemy> enemies;
+    static final int TICK_MS = 30;
+    private List<Enemy> enemies = new ArrayList<>();
     public static List<Bomb> bombs;
     private List<Expolsion>  explosions;
     public static List<Tank> tanks = new ArrayList<>();
     private final Draw draw = new Draw();
 
-    private Trench[] trenchs= {
-            new Trench(MAP_WIDTH / 6, MAP_HEIGHT / 3),
-            new Trench(MAP_WIDTH * 2 / 6, MAP_HEIGHT / 3),
-            new Trench(MAP_WIDTH * 4 / 6, MAP_HEIGHT / 3),
-            new Trench(MAP_WIDTH * 5 / 6, MAP_HEIGHT / 3),
+    private static final Trench[] trenches = {
+            new Trench(MAP_WIDTH/6, MAP_HEIGHT/3),
+            new Trench(MAP_WIDTH* 2/6, MAP_HEIGHT/3),
+            new Trench(MAP_WIDTH* 4/6, MAP_HEIGHT/3),
+            new Trench(MAP_WIDTH* 5/6, MAP_HEIGHT/3),
 
-            new Trench(MAP_WIDTH / 6, MAP_HEIGHT * 5 / 6),
-            new Trench(MAP_WIDTH * 2 / 6, MAP_HEIGHT * 5 / 6),
-            new Trench(MAP_WIDTH * 4 / 6, MAP_HEIGHT * 5 / 6),
-            new Trench(MAP_WIDTH * 5 / 6, MAP_HEIGHT * 5 / 6)
+            new Trench(MAP_WIDTH/6, MAP_HEIGHT* 5/6),
+            new Trench(MAP_WIDTH* 2/6, MAP_HEIGHT* 5/6),
+            new Trench(MAP_WIDTH* 4/6, MAP_HEIGHT* 5/6),
+            new Trench(MAP_WIDTH* 5/6, MAP_HEIGHT* 5/6)
     };
 
     private Player player;
@@ -44,6 +47,11 @@ public class Panel extends JPanel {
                 tanks.add(e);
             }
 
+
+            int savedSpeed = player.speed;
+            if (player.boostTime > 0) {
+                player.speed = savedSpeed * 2;
+            }
             if(keys.contains(KeyEvent.VK_W) || keys.contains(KeyEvent.VK_UP)) {
                 player.tryMove(Direction.UP,tanks);
             }else if(keys.contains(KeyEvent.VK_S) || keys.contains(KeyEvent.VK_DOWN)){
@@ -54,9 +62,17 @@ public class Panel extends JPanel {
                 player.tryMove(Direction.RIGHT,tanks);
             }
 
-            if(keys.contains(KeyEvent.VK_F) ){
+            player.speed = savedSpeed;
+
+            if(keys.contains(KeyEvent.VK_SPACE)){
                 Bomb bomb = player.fire();
                 if(bomb != null){
+                    bombs.add(bomb);
+                }
+            }
+            if (keys.contains(KeyEvent.VK_G)) {
+                Bomb bomb = player.fireSmart();
+                if (bomb != null) {
                     bombs.add(bomb);
                 }
             }
@@ -84,9 +100,6 @@ public class Panel extends JPanel {
                         t.destory();
                         bombs.remove(i);
                         explosions.add(new Expolsion(t.getX(),t.getY()));
-                        if(t==player){
-                            state=State.LOSE;
-                        }
                         break;
                     }
                 }
@@ -105,87 +118,152 @@ public class Panel extends JPanel {
                     }
                 }
             }
-            if(enemies.isEmpty()){
-                state=State.WIN;
+            player.update();
+
+            if (!player.isAlive() || enemies.isEmpty()) {
+                if (player.isAlive()) {
+                    state = State.WIN;
+                } else {
+                    state = State.LOSE;
+                }
+                keys.clear();
             }
-
+            repaint();
         }
-        player.update();
-
-        repaint();
     }
 
     public Panel() {
         setFocusable(true);
-        setPreferredSize(new Dimension(MAP_WIDTH,MAP_HEIGHT));
-        timer = new Timer(30,e -> gameTick());;
-        bombs = new ArrayList<Bomb>();
-        explosions =  new ArrayList<Expolsion>();
-        Direction dir = Direction.values()[(int)(Math.random()*Direction.values().length)];
-        player = new Player(MAP_WIDTH/2,MAP_HEIGHT/2,3,dir);
+        setPreferredSize(new Dimension(MAP_WIDTH, MAP_HEIGHT));
 
-        addKeyListener(new KeyAdapter(){
-            public void keyPressed(KeyEvent e){
-                int key = e.getKeyCode();
-                keys.add(key);
+        timer = new Timer(TICK_MS, e -> gameTick());
+        bombs = new ArrayList<>();
+        explosions = new ArrayList<>();
 
-                if(key == KeyEvent.VK_1){
-                    state = State.RUNNING;
-                    difficuty = Difficuty.NOOB;
-                    createEnemies();
-                }else if(key == KeyEvent.VK_2){
-                    state = State.RUNNING;
-                    difficuty = Difficuty.NORM;
-                    createEnemies();
-                }else if(key == KeyEvent.VK_3){
-                    state = State.RUNNING;
-                    difficuty = Difficuty.HELL;
-                    createEnemies();
-                }else{
-                    return ;
+        addKeyListener(new KeyAdapter() {
+            public void keyPressed(KeyEvent e) {
+                if (state != State.RUNNING) {
+                    return;
                 }
-                bombs.clear();
-                explosions.clear();
-                createEnemies();
-                state=State.RUNNING;
-            }
-            public void keyReleased(KeyEvent e){
+
                 int key = e.getKeyCode();
-                keys.remove(key);
+                if (key == KeyEvent.VK_ESCAPE) {
+                    state = State.MENU;
+                }else if (key == KeyEvent.VK_P) {
+                    state = State.PAUSED;
+                }else {
+                    if (key==KeyEvent.VK_SHIFT && !keys.contains(key) && player.boostTime==0 && player.boostDelay==0) {
+                        player.boostTime = 2000;
+                    }
+                    keys.add(key);
+                    return;
+                }
+
+                keys.clear();
+                repaint();
+            }
+            public void keyReleased(KeyEvent e) {
+                keys.remove(e.getKeyCode());
+            }
+        });
+
+        addMouseListener(new MouseAdapter() {
+            public void mousePressed(MouseEvent e) {
+                requestFocusInWindow();
+                if (state == State.RUNNING) {
+                    return;
+                }
+
+                Point point = e.getPoint();
+                if (state == State.MENU) {
+                    if (draw.button(0).contains(point)) {
+                        difficuty = Difficuty.NOOB;
+                    } else if (draw.button(1).contains(point)) {
+                        difficuty = Difficuty.NORM;
+                    } else if (draw.button(2).contains(point)) {
+                        difficuty = Difficuty.HELL;
+                    } else if (draw.button(3).contains(point)) {
+                        System.exit(0);
+                        return;
+                    } else {
+                        return;
+                        // 结束鼠标监听
+                    }
+                    startGame();
+                } else if (draw.button(0).contains(point)) { //暂停、胜利、输
+                    if (state == State.PAUSED) {
+                        state = State.RUNNING;
+                    } else {
+                        startGame();
+                    }
+                } else if (draw.button(1).contains(point)) {
+                    state = State.MENU;
+                } else if (draw.button(2).contains(point)) {
+                    System.exit(0);
+                }
+                repaint();
             }
         });
     }
+
+    private void startGame() {
+        keys.clear();
+        tanks.clear();
+        bombs.clear();
+        explosions.clear();
+        Direction dir = Direction.values()[(int)(Math.random() * Direction.values().length)];
+        player = new Player(MAP_WIDTH / 2, MAP_HEIGHT / 2, 3, dir);
+        createEnemies();
+        state = State.RUNNING;
+    }
+
+    @Override
     protected void paintComponent(Graphics g) {
         super.paintComponent(g);
-
-        if(state == State.MENU){
+        if (state == State.MENU) {
             draw.Menu(g);
-        }else if(state == State.RUNNING){
-            draw.Gaming(g,player,enemies,bombs,explosions,trenchs);
-        }else if(state == State.WIN){
+        } else if (state == State.RUNNING) {
+            draw.Gaming(g, player, enemies, bombs, explosions, trenches);
+        } else if (state == State.PAUSED) {
+            draw.Pause(g, enemies.size());
+        } else if (state == State.WIN) {
             draw.Win(g);
-        }else if(state == State.LOSE){
-            draw.Lose(g);
+        } else if (state == State.LOSE) {
+            draw.Lose(g, enemies.size());
         }
+    }
+
+    static boolean hitsTrench(Rectangle bounds) {
+        for (Trench trench : trenches) {
+            if (bounds.intersects(trench.getBounds())) {
+                return true;
+            }
+        }
+        return false;
     }
 
     void createEnemies(){
         int halfSize = TANK_SIZE/2;
-        enemies = new ArrayList<>();
-        for(int i=0;i < difficuty.EnemyNumber;i++){
+        enemies.clear();
+        while (enemies.size() < difficuty.EnemyNumber) {
             int x = halfSize + (int)(Math.random() * (MAP_WIDTH - TANK_SIZE));
-            int y = halfSize + (int)(Math.random() * (MAP_HEIGHT/2 - TANK_SIZE));
+            int y = halfSize + (int)(Math.random() * (MAP_HEIGHT - TANK_SIZE));
+
             Direction dir = Direction.values()[(int)(Math.random()*Direction.values().length)];
             Enemy enemy = new Enemy(x,y,difficuty.EnergySpeed,dir);
 
+
+            // 不能生成在已有坦克或堑壕
+            if (hitsTrench(enemy.getBounds())) {
+                continue;
+            }
+
             boolean blocked = false;
             if (enemy.getBounds().intersects(player.getBounds())) {
-                i--;
                 blocked = true;
             }
             for (Enemy other : enemies) {
                 if (enemy.getBounds().intersects(other.getBounds())) {
-                    i--;
                     blocked = true;
                     break;
                 }
@@ -199,7 +277,6 @@ public class Panel extends JPanel {
 
     void start(){
         timer.start();
-        //请求焦点刀当前窗口
         requestFocusInWindow();
     }
 }

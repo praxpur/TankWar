@@ -37,8 +37,8 @@ public abstract class Tank extends Component{
     protected boolean  tryMove(Direction direction,List<Tank> Tanks){
         this.setDirection(direction);
 
-        int nextX  = this.centuryX+this.speed *this.direction.getX();
-        int nextY = this.centuryY+this.speed *this.direction.getY();
+        int nextX  = this.centuryX + this.speed * this.direction.getX();
+        int nextY = this.centuryY + this.speed * this.direction.getY();
         int halfSize = this.Size/2;
 
         if(nextX-halfSize<0 || nextX+halfSize>MAP_WIDTH ||  nextY-halfSize<0 || nextY+halfSize>MAP_HEIGHT){
@@ -46,6 +46,10 @@ public abstract class Tank extends Component{
         }
 
         Rectangle nextBounds = new Rectangle(nextX-halfSize,nextY-halfSize,this.Size,this.Size);
+        if (Panel.hitsTrench(nextBounds)) {
+            return false;
+        }
+        // 检测碰撞
         for(Tank tank : Tanks){
             if(tank == this || !tank.isAlive()){
                 continue;

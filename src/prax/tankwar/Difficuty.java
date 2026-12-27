@@ -1,9 +1,9 @@
 package prax.tankwar;
 
 public enum Difficuty {
-    NOOB("菜鸟",5,1,0.5),
-    NORM("正常",10,3,0.7),
-    HELL("地狱",15,5,0.9);
+    NOOB("菜鸟",10,2,0.5),
+    NORM("正常",15,4,0.7),
+    HELL("地狱",20,6,0.9);
 
     String name;
     int EnemyNumber;

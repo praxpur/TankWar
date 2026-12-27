@@ -45,7 +45,10 @@ public class Init {
                 return ImageIO.read(resource);
             }
             File file = new File("assets", name);
-            return file.exists() ? ImageIO.read(file) : null;
+            if (file.exists()) {
+                return ImageIO.read(file);
+            }
+            return null;
         } catch (IOException e) {
             return null;
         }
