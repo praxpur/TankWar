@@ -27,13 +27,16 @@ public class Bomb extends Component{
     private Tank findTarget() {
         Tank target = null;
         double minDistance = Double.MAX_VALUE;
+
         for (Tank tank : tanks) {
             if (!tank.isAlive() || tank.isEnemy == isEnemy) {
                 continue;
             }
+
             int dx = tank.getX() - centuryX;
             int dy = tank.getY() - centuryY;
             double distance = Math.sqrt(dx * dx + dy * dy);
+
             if (distance < minDistance) {
                 minDistance = distance;
                 target = tank;
@@ -48,19 +51,20 @@ public class Bomb extends Component{
         if (smart) {
             target = findTarget();
         }
+        // 无目标正常发射
         if (target == null) {
             centuryX += direction.getX() * speed;
             centuryY += direction.getY() * speed;
         } else {
-            // 按横、纵距离的比例分配速度，靠近目标时避免越过它。
             int dx = target.getX() - centuryX;
             int dy = target.getY() - centuryY;
             double distance = Math.sqrt(dx * dx + dy * dy);
+
             if (distance <= speed) {
                 centuryX = target.getX();
                 centuryY = target.getY();
             } else {
-                centuryX += (int) Math.round(dx / distance * speed);
+                centuryX += (int) Math.round(dx / distance * speed); //四舍五入按比例
                 centuryY += (int) Math.round(dy / distance * speed);
             }
         }

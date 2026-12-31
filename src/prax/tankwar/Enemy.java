@@ -5,7 +5,7 @@ import static prax.tankwar.Init.TANK_SIZE;
 import static prax.tankwar.Panel.*;
 
 public class Enemy extends Tank {
-    private int moveTime = 25+(int)(Math.random()*200);
+    private int moveTime = 20+(int)(Math.random()*200); //移动时间
     private double fireChange = difficuty.fireChange;
 
     Enemy(int centuryX, int centuryY, int speed ,Direction direction) {
@@ -20,11 +20,12 @@ public class Enemy extends Tank {
         if(moveTime <= 0){
             Direction dir = Direction.values()[(int) (Math.random() * Direction.values().length)];
             setDirection(dir);
+
             if(Math.random()<fireChange){
                 Bomb bomb = fire();
                 bombs.add(bomb);
             }
-            moveTime = 25+(int)(Math.random()*200);
+            moveTime = 20+(int)(Math.random()*200);
         }
         if(!tryMove(direction,tanks)){
             moveTime = 0;

@@ -3,7 +3,6 @@ package prax.tankwar;
 import java.awt.*;
 import java.awt.image.BufferedImage;
 import java.util.List;
-
 import static prax.tankwar.Init.*;
 
 public abstract class Tank extends Component{
@@ -84,7 +83,7 @@ public abstract class Tank extends Component{
     public boolean isAlive(){
         return alive;
     }
-    public void destory(){
+    public void destroy(){
         alive = false;
     }
 }

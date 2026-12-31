@@ -14,7 +14,7 @@ import java.util.Set;
 import static prax.tankwar.Init.*;
 
 public class Panel extends JPanel {
-    static final int TICK_MS = 30;
+    static final int TICK_MS = 20;
     private List<Enemy> enemies = new ArrayList<>();
     public static List<Bomb> bombs;
     private List<Expolsion>  explosions;
@@ -70,7 +70,7 @@ public class Panel extends JPanel {
                     bombs.add(bomb);
                 }
             }
-            if (keys.contains(KeyEvent.VK_G)) {
+            if (keys.contains(KeyEvent.VK_Q)) {
                 Bomb bomb = player.fireSmart();
                 if (bomb != null) {
                     bombs.add(bomb);
@@ -97,25 +97,24 @@ public class Panel extends JPanel {
                     }
                     boolean friend = (bomb.isEnemy == t.isEnemy);
                     if(bomb.getBounds().intersects(t.getBounds()) && !friend){
-                        t.destory();
+                        t.destroy();
                         bombs.remove(i);
                         explosions.add(new Expolsion(t.getX(),t.getY()));
                         break;
                     }
                 }
-
-                for (int k = enemies.size()-1;k>=0;k--) {
-                    Enemy enemy = enemies.get(k);
-                    if(!enemy.isAlive()){
-                        enemies.remove(k);
-                    }
+            }
+            for (int k = enemies.size()-1;k>=0;k--) {
+                Enemy enemy = enemies.get(k);
+                if(!enemy.isAlive()){
+                    enemies.remove(k);
                 }
-                for(int j=explosions.size()-1;j>=0;j--){
-                    Expolsion explosion = explosions.get(j);
-                    explosion.update();
-                    if(explosion.isFinished()){
-                        explosions.remove(j);
-                    }
+            }
+            for(int j=explosions.size()-1;j>=0;j--){
+                Expolsion explosion = explosions.get(j);
+                explosion.update();
+                if(explosion.isFinished()){
+                    explosions.remove(j);
                 }
             }
             player.update();
@@ -153,7 +152,7 @@ public class Panel extends JPanel {
                     state = State.PAUSED;
                 }else {
                     if (key==KeyEvent.VK_SHIFT && !keys.contains(key) && player.boostTime==0 && player.boostDelay==0) {
-                        player.boostTime = 2000;
+                        player.boostTime = 5000;
                     }
                     keys.add(key);
                     return;
